@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#dedbef;-webkit-font-smoothing:antialiased}
+  a{color:var(--p);text-decoration:none}a:hover{color:var(--pd)}
+  ::-webkit-scrollbar{width:0;height:0}
+  @keyframes rvpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  @keyframes rvup{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+  @keyframes rvfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes rvconf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(320px) rotate(540deg);opacity:0}}
+  @keyframes rvring{to{stroke-dashoffset:var(--dash)}}
+  @keyframes rvblink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  @keyframes rvtoast{from{transform:translate(-50%,14px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+</style>
+</helmet>
+
+<section style="{{ stageStyle }}">
+<div style="width:100%;max-width:462px;height:100vh;height:100dvh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(20,20,50,.05)">
+
+<!-- ============ TOP GAMIFICATION BAR ============ -->
+<sc-if value="{{ showTopbar }}" hint-placeholder-val="{{ true }}">
+<header style="display:flex;align-items:center;gap:10px;padding:14px 16px 10px;position:sticky;top:0;z-index:20;background:var(--bg)">
+  <div data-view="{{ backView }}" onClick="{{ goBack }}" style="{{ backBtnStyle }}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div style="flex:1;min-width:0">
+    <div style="font:800 13px/1 Nunito;color:var(--sub);letter-spacing:.02em">{{ topEyebrow }}</div>
+    <div style="font:800 18px/1.15 'Baloo 2';color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ topTitle }}</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:7px;flex:none">
+    <div style="display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 10px 5px 8px;box-shadow:0 2px 0 rgba(20,20,50,.06)">
+      <span style="font-size:15px">🔥</span><span style="font:900 14px Nunito;color:#FF7A00">{{ streak }}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 10px 5px 8px;box-shadow:0 2px 0 rgba(20,20,50,.06)">
+      <span style="font-size:14px">⭐</span><span style="font:900 14px Nunito;color:var(--acc-ink)">{{ xp }}</span>
+    </div>
+  </div>
+</header>
+</sc-if>
+
+<!-- scroll body -->
+<div style="{{ bodyStyle }}">
+
+<!-- ============ VIEW: LIBRARY ============ -->
+<sc-if value="{{ isLibrary }}" hint-placeholder-val="{{ true }}">
+<div style="padding:2px 16px 18px;animation:rvup .35s ease">
+  <!-- hero greeting -->
+  <div style="display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--p),var(--pd));border-radius:24px;padding:18px;color:#fff;box-shadow:0 10px 24px var(--glow)">
+    <div style="flex:none;animation:rvfloat 3.4s ease-in-out infinite">{{ mascot }}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font:800 15px/1.2 Nunito;opacity:.9">Salut {{ userName }} 👋</div>
+      <div style="font:800 20px/1.15 'Baloo 2';margin:4px 0 8px">Prête à réviser ?</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="flex:1;height:9px;background:rgba(255,255,255,.28);border-radius:999px;overflow:hidden">
+          <div style="{{ goalBarStyle }}"></div>
+        </div>
+        <span style="font:900 12px Nunito;white-space:nowrap">{{ goalDone }}/{{ goalTarget }} 🎯</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- intelligent revision CTA -->
+  <div data-mode="smart" data-scope="all" onClick="{{ startSession }}" style="margin-top:14px;display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px 16px;cursor:pointer;box-shadow:0 4px 0 rgba(20,20,50,.05)" style-hover="border-color:var(--p);transform:translateY(-1px)">
+    <div style="width:44px;height:44px;flex:none;border-radius:14px;background:var(--p);display:grid;place-items:center;font-size:22px">🎯</div>
+    <div style="flex:1">
+      <div style="font:800 15px 'Baloo 2';color:var(--ink)">Révision intelligente</div>
+      <div style="font:700 12px Nunito;color:var(--sub)">Séance personnalisée · 8 cartes à revoir</div>
+    </div>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="var(--p)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div style="font:800 12px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:20px 4px 12px">Mes matières</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <sc-for list="{{ subjectsView }}" as="s" hint-placeholder-count="4">
+      <div data-id="{{ s.id }}" onClick="{{ openSubject }}" style="background:#fff;border-radius:22px;padding:16px 14px;cursor:pointer;border:2px solid var(--line);box-shadow:0 5px 0 rgba(20,20,50,.05);position:relative;overflow:hidden" style-hover="transform:translateY(-2px)">
+        <div data-id="{{ s.id }}" onClick="{{ editSubject }}" style="position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:9px;background:var(--line);display:grid;place-items:center;font-size:12px;cursor:pointer;z-index:2">✏️</div>
+        <div style="{{ s.badgeStyle }}">{{ s.emoji }}</div>
+        <div style="font:800 16px 'Baloo 2';color:var(--ink);margin-top:12px">{{ s.name }}</div>
+        <div style="font:700 11.5px Nunito;color:var(--sub);height:30px;line-height:1.25;margin-top:2px">{{ s.full }}</div>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:8px">
+          <div style="flex:1;height:7px;background:var(--line);border-radius:999px;overflow:hidden"><div style="{{ s.progStyle }}"></div></div>
+          <span style="font:900 11px Nunito;color:{{ s.color }}">{{ s.pct }}%</span>
+        </div>
+        <div style="font:700 10.5px Nunito;color:var(--sub);margin-top:5px">{{ s.count }} cartes</div>
+      </div>
+    </sc-for>
+    <div data-view="editor" data-new="subject" onClick="{{ addSubject }}" style="border:2px dashed #C9C6E2;border-radius:22px;padding:16px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;color:var(--sub)" style-hover="border-color:var(--p);color:var(--p)">
+      <div style="width:44px;height:44px;border-radius:14px;background:var(--line);display:grid;place-items:center;font-size:24px;font-weight:900">+</div>
+      <div style="font:800 13px 'Baloo 2'">Ajouter une matière</div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ VIEW: SUBJECT (categories + chapters) ============ -->
+<sc-if value="{{ isSubject }}" hint-placeholder-val="{{ true }}">
+<div style="padding:2px 16px 18px;animation:rvup .35s ease">
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    <sc-for list="{{ categoriesView }}" as="c" hint-placeholder-count="3">
+      <div data-cat="{{ c.id }}" onClick="{{ setCat }}" style="{{ c.chipStyle }}">
+        <span style="font-size:15px">{{ c.emoji }}</span>{{ c.name }}
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <sc-for list="{{ chaptersView }}" as="ch" hint-placeholder-count="3">
+      <div style="background:#fff;border-radius:20px;border:2px solid var(--line);overflow:hidden;box-shadow:0 4px 0 rgba(20,20,50,.05)">
+        <div data-chapter="{{ ch.id }}" onClick="{{ openChapter }}" style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer">
+          <div style="{{ ch.numStyle }}">{{ ch.num }}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font:800 14.5px 'Baloo 2';color:var(--ink)">{{ ch.title }}</div>
+            <div style="font:700 11.5px Nunito;color:var(--sub);margin-top:2px">{{ ch.count }} cartes · {{ ch.known }} acquises</div>
+            <div style="height:7px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px"><div style="{{ ch.progStyle }}"></div></div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="var(--sub)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div data-chapter="{{ ch.id }}" onClick="{{ reviseChapter }}" style="border-top:2px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:var(--p-soft);color:var(--p);font:900 12.5px Nunito" style-hover="background:var(--p);color:#fff">
+          ▶︎ Réviser ce chapitre
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ VIEW: CARDS (manage) ============ -->
+<sc-if value="{{ isCards }}" hint-placeholder-val="{{ true }}">
+<div style="padding:2px 16px 90px;animation:rvup .35s ease">
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+    <div style="flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:9px 12px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="var(--sub)" stroke-width="2.2"/><path d="M20 20l-3.2-3.2" stroke="var(--sub)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <input value="{{ search }}" onInput="{{ onSearch }}" placeholder="Rechercher une carte…" style="border:0;outline:0;flex:1;font:700 13.5px Nunito;color:var(--ink);background:none"/>
+    </div>
+    <div data-mode="discover" data-scope="chapter" onClick="{{ startSession }}" style="flex:none;width:42px;height:42px;border-radius:14px;background:var(--p);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--pd)" style-hover="transform:translateY(-1px)">
+      <span style="font-size:19px">▶︎</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:7px;margin-bottom:14px;overflow-x:auto">
+    <sc-for list="{{ filtersView }}" as="f" hint-placeholder-count="4">
+      <div data-filter="{{ f.id }}" onClick="{{ setFilter }}" style="{{ f.style }}">{{ f.label }}</div>
+    </sc-for>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <sc-for list="{{ listCards }}" as="c" hint-placeholder-count="4">
+      <div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:11px 12px;box-shadow:0 3px 0 rgba(20,20,50,.05)">
+        <div data-id="{{ c.id }}" onClick="{{ editCard }}" style="{{ c.iconStyle }}">{{ c.emoji }}</div>
+        <div data-id="{{ c.id }}" onClick="{{ editCard }}" style="flex:1;min-width:0;cursor:pointer">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font:800 14px 'Baloo 2';color:var(--ink)">{{ c.term }}</span>
+            <span style="{{ c.statusStyle }}">{{ c.statusLabel }}</span>
+          </div>
+          <div style="font:700 11.5px Nunito;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">{{ c.plain }}</div>
+        </div>
+        <div data-id="{{ c.id }}" onClick="{{ cycleDiff }}" title="Difficulté" style="flex:none;font-size:12px;letter-spacing:1px;cursor:pointer">{{ c.diffDots }}</div>
+        <div data-id="{{ c.id }}" onClick="{{ toggleFav }}" style="flex:none;cursor:pointer;font-size:18px">{{ c.favIcon }}</div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ listEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="text-align:center;padding:34px 10px;color:var(--sub)">
+        <div style="font-size:40px">🔍</div>
+        <div style="font:800 15px 'Baloo 2';color:var(--ink);margin-top:8px">Aucune carte trouvée</div>
+        <div style="font:700 12.5px Nunito;margin-top:4px">Essaie un autre filtre ou ajoute une carte.</div>
+      </div>
+    </sc-if>
+  </div>
+  <div data-view="editor" data-new="card" onClick="{{ newCard }}" style="position:absolute;right:18px;bottom:82px;width:58px;height:58px;border-radius:20px;background:var(--acc);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 18px var(--glow),0 4px 0 var(--acc-dark);z-index:15" style-hover="transform:translateY(-2px)">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ VIEW: REVIEW HUB ============ -->
+<sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+<div style="padding:2px 16px 18px;animation:rvup .35s ease">
+  <div style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:16px">
+    <div style="font-size:15px">📚</div>
+    <div style="flex:1;font:800 13.5px Nunito;color:var(--ink)">Deck : {{ deckLabel }}</div>
+    <div style="font:900 12px Nunito;color:var(--sub)">{{ deckCount }} cartes</div>
+  </div>
+  <div style="display:grid;gap:12px">
+    <sc-for list="{{ modes }}" as="m" hint-placeholder-count="6">
+      <div data-mode="{{ m.id }}" data-scope="subject" onClick="{{ startSession }}" style="{{ m.cardStyle }}">
+        <div style="{{ m.iconStyle }}">{{ m.emoji }}</div>
+        <div style="flex:1">
+          <div style="font:800 15px 'Baloo 2';color:var(--ink)">{{ m.title }}</div>
+          <div style="font:700 12px Nunito;color:var(--sub);margin-top:2px">{{ m.desc }}</div>
+        </div>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="var(--sub)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ VIEW: DISCOVER (flip + je connais) ============ -->
+<sc-if value="{{ isDiscover }}" hint-placeholder-val="{{ false }}">
+<div style="padding:6px 18px 20px;display:flex;flex-direction:column;min-height:calc(100vh - 66px)">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+    <div style="flex:1;height:11px;background:var(--line);border-radius:999px;overflow:hidden"><div style="{{ sessBarStyle }}"></div></div>
+    <span style="font:900 12px Nunito;color:var(--sub);white-space:nowrap">{{ sessPos }}/{{ sessTotal }}</span>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;perspective:1400px;padding:6px 0">
+    <div onClick="{{ flip }}" style="width:100%;max-width:340px;height:400px;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1);cursor:pointer;transform:{{ flipTransform }}">
+      <!-- front -->
+      <div style="position:absolute;inset:0;backface-visibility:hidden;border-radius:28px;background:linear-gradient(160deg,{{ cardColor }},{{ cardColorDark }});box-shadow:0 18px 40px var(--glow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;color:#fff">
+        <div style="font-size:72px">{{ card.emoji }}</div>
+        <div style="font:800 30px/1.15 'Baloo 2';text-align:center">{{ card.term }}</div>
+        <div style="position:absolute;bottom:20px;font:700 12px Nunito;opacity:.85;display:flex;align-items:center;gap:6px">👆 Touche pour retourner</div>
+      </div>
+      <!-- back -->
+      <div style="position:absolute;inset:0;backface-visibility:hidden;transform:rotateY(180deg);border-radius:28px;background:#fff;border:2px solid var(--line);box-shadow:0 18px 40px rgba(20,20,50,.12);padding:22px;overflow:auto">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <span style="font-size:22px">{{ card.emoji }}</span>
+          <span style="font:800 18px 'Baloo 2';color:var(--ink)">{{ card.term }}</span>
+        </div>
+        <div style="font:400 14px/1.5 Nunito;color:#3A3D55">{{ defNode }}</div>
+        <div style="margin-top:14px;font:900 10.5px Nunito;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)">Mots associés</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+          <sc-for list="{{ card.related }}" as="w" hint-placeholder-count="3">
+            <span style="background:var(--p-soft);color:var(--p);font:800 11.5px Nunito;padding:4px 9px;border-radius:999px">{{ w }}</span>
+          </sc-for>
+        </div>
+        <sc-if value="{{ card.mnemo }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;background:#FFF7E6;border:1.5px solid #FFE0A3;border-radius:14px;padding:10px 12px">
+            <div style="font:900 10.5px Nunito;letter-spacing:.06em;text-transform:uppercase;color:#C77D00">💡 Moyen mnémotechnique</div>
+            <div style="font:700 12.5px/1.4 Nunito;color:#7A5200;margin-top:3px">{{ card.mnemo }}</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;margin-top:16px">
+    <div data-known="no" onClick="{{ answer }}" style="flex:1;background:#fff;border:2.5px solid #FFCFC6;border-radius:18px;padding:14px;text-align:center;cursor:pointer;box-shadow:0 4px 0 #FFCFC6" style-hover="transform:translateY(-1px)">
+      <div style="font-size:22px">🙈</div><div style="font:900 13px Nunito;color:#E53935;margin-top:2px">À revoir</div>
+    </div>
+    <div data-known="yes" onClick="{{ answer }}" style="flex:1;background:#fff;border:2.5px solid #B6ECC8;border-radius:18px;padding:14px;text-align:center;cursor:pointer;box-shadow:0 4px 0 #B6ECC8" style-hover="transform:translateY(-1px)">
+      <div style="font-size:22px">✅</div><div style="font:900 13px Nunito;color:#12A150;margin-top:2px">Je connais</div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ VIEW: QCM ============ -->
+<sc-if value="{{ isQcm }}" hint-placeholder-val="{{ false }}">
+<div style="padding:6px 18px 20px;display:flex;flex-direction:column;min-height:calc(100vh - 66px)">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
+    <div style="flex:1;height:11px;background:var(--line);border-radius:999px;overflow:hidden"><div style="{{ sessBarStyle }}"></div></div>
+    <span style="font:900 12px Nunito;color:var(--sub);white-space:nowrap">{{ sessPos }}/{{ sessTotal }}</span>
+  </div>
+  <div style="background:#fff;border:2px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 8px 22px rgba(20,20,50,.07)">
+    <div style="font:900 11px Nunito;letter-spacing:.07em;text-transform:uppercase;color:var(--p)">{{ qcmPrompt }}</div>
+    <div style="font:400 17px/1.45 Nunito;color:var(--ink);margin-top:10px">{{ qcmQuestion }}</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:11px;margin-top:18px;flex:1">
+    <sc-for list="{{ qcmOptions }}" as="o" hint-placeholder-count="4">
+      <div data-idx="{{ o.idx }}" onClick="{{ qcmPickOpt }}" style="{{ o.style }}">
+        <div style="{{ o.keyStyle }}">{{ o.key }}</div>
+        <div style="flex:1;font:800 14px Nunito;color:var(--ink)">{{ o.label }}</div>
+        <div style="font-size:18px">{{ o.mark }}</div>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ qcmAnswered }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ qcmNext }}" style="margin-top:14px;background:var(--p);color:#fff;border-radius:18px;padding:15px;text-align:center;font:900 15px 'Baloo 2';cursor:pointer;box-shadow:0 5px 0 var(--pd)">Continuer</div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ============ VIEW: SETTINGS ============ -->
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<div style="padding:2px 16px 18px;animation:rvup .35s ease">
+  <div style="font:800 12px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:4px 4px 12px">Apparence</div>
+  <div style="background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 4px 0 rgba(20,20,50,.05)">
+    <div style="font:800 14px 'Baloo 2';color:var(--ink);margin-bottom:12px">Thème</div>
+    <div style="display:flex;gap:10px">
+      <sc-for list="{{ themeSwatches }}" as="th" hint-placeholder-count="3">
+        <div data-theme="{{ th.id }}" onClick="{{ setTheme }}" style="{{ th.cardStyle }}">
+          <div style="{{ th.dotStyle }}"></div>
+          <span style="{{ th.labelStyle }}">{{ th.name }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ VIEW: PROFILE ============ -->
+<sc-if value="{{ isProfil }}" hint-placeholder-val="{{ false }}">
+<div style="padding:2px 16px 18px;animation:rvup .35s ease">
+  <div style="background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 4px 0 rgba(20,20,50,.05);display:flex;flex-direction:column;align-items:center;gap:10px">
+    <div>{{ mascotBig }}</div>
+    <div style="width:100%">
+      <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px;text-align:center">Ton prénom</div>
+      <input value="{{ userName }}" onInput="{{ setUserName }}" placeholder="Ton prénom" style="width:100%;text-align:center;{{ inputStyle }}"/>
+    </div>
+  </div>
+
+  <div style="font:800 12px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:20px 4px 12px">Évolution</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+    <div style="background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center;box-shadow:0 3px 0 rgba(20,20,50,.05)">
+      <div style="font-size:18px">🔥</div><div style="font:900 20px 'Baloo 2';color:var(--ink);margin-top:2px">{{ streak }}</div><div style="font:800 10px Nunito;color:var(--sub)">série</div>
+    </div>
+    <div style="background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center;box-shadow:0 3px 0 rgba(20,20,50,.05)">
+      <div style="font-size:18px">⭐</div><div style="font:900 20px 'Baloo 2';color:var(--ink);margin-top:2px">{{ xp }}</div><div style="font:800 10px Nunito;color:var(--sub)">XP</div>
+    </div>
+    <div style="background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center;box-shadow:0 3px 0 rgba(20,20,50,.05)">
+      <div style="font-size:18px">🎯</div><div style="font:900 20px 'Baloo 2';color:var(--ink);margin-top:2px">{{ goalDone }}/{{ goalTarget }}</div><div style="font:800 10px Nunito;color:var(--sub)">objectif</div>
+    </div>
+  </div>
+
+  <div onClick="{{ resetEvolution }}" style="margin-top:20px;background:#FFECEC;color:#E53935;border-radius:16px;padding:14px;text-align:center;font:900 13.5px Nunito;cursor:pointer" style-hover="background:#FFDADA">↺ Réinitialiser ma progression</div>
+</div>
+</sc-if>
+
+<!-- ============ VIEW: STATS ============ -->
+<sc-if value="{{ isStats }}" hint-placeholder-val="{{ false }}">
+<div style="padding:2px 16px 18px;animation:rvup .35s ease">
+  <!-- streak + goal row -->
+  <div style="display:flex;gap:12px;margin-bottom:14px">
+    <div style="flex:1;background:linear-gradient(150deg,#FFB020,#FF7A00);border-radius:22px;padding:16px;color:#fff;box-shadow:0 8px 18px rgba(255,122,0,.28)">
+      <div style="font-size:26px">🔥</div>
+      <div style="font:900 30px 'Baloo 2';margin-top:2px">{{ streak }}</div>
+      <div style="font:800 12px Nunito;opacity:.95">jours de série</div>
+    </div>
+    <div style="flex:1;background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(20,20,50,.05)">
+      <div style="position:relative;width:74px;height:74px">
+        <svg width="74" height="74" viewBox="0 0 74 74" style="transform:rotate(-90deg)">
+          <circle cx="37" cy="37" r="31" fill="none" stroke="var(--line)" stroke-width="9"/>
+          <circle cx="37" cy="37" r="31" fill="none" stroke="var(--p)" stroke-width="9" stroke-linecap="round" stroke-dasharray="{{ ringLen }}" stroke-dashoffset="{{ ringOff }}"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 17px 'Baloo 2';color:var(--ink)">{{ goalDone }}/{{ goalTarget }}</div>
+      </div>
+      <div style="font:800 12px Nunito;color:var(--sub);margin-top:6px">objectif du jour</div>
+    </div>
+  </div>
+
+  <!-- KPI grid -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+      <div style="background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 4px 0 rgba(20,20,50,.05)">
+        <div style="display:flex;align-items:center;gap:7px"><span style="font-size:16px">{{ k.emoji }}</span><span style="font:800 11.5px Nunito;color:var(--sub)">{{ k.label }}</span></div>
+        <div style="font:900 24px 'Baloo 2';color:{{ k.color }};margin-top:6px">{{ k.value }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- progression par matière -->
+  <div style="font:800 12px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:20px 4px 12px">Progression par matière</div>
+  <div style="background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 5px 0 rgba(20,20,50,.05)">
+    <sc-for list="{{ subjectsView }}" as="s" hint-placeholder-count="4">
+      <div>
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px">
+          <span style="font-size:14px">{{ s.emoji }}</span>
+          <span style="font:800 13px Nunito;color:var(--ink)">{{ s.name }}</span>
+          <span style="margin-left:auto;font:900 12px Nunito;color:{{ s.color }}">{{ s.pct }}%</span>
+        </div>
+        <div style="height:9px;background:var(--line);border-radius:999px;overflow:hidden"><div style="{{ s.progStyle }}"></div></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- weekly activity -->
+  <div style="font:800 12px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:20px 4px 12px">Cette semaine</div>
+  <div style="background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 14px;box-shadow:0 5px 0 rgba(20,20,50,.05)">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;height:110px;gap:8px">
+      <sc-for list="{{ week }}" as="d" hint-placeholder-count="7">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
+          <div style="{{ d.barStyle }}"></div>
+          <span style="font:800 10.5px Nunito;color:var(--sub)">{{ d.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+</div><!-- /body -->
+
+<!-- ============ BOTTOM NAV ============ -->
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+<nav style="flex:none;position:sticky;bottom:0;z-index:20;display:flex;background:#fff;border-top:2px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))">
+  <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+    <div data-view="{{ t.id }}" onClick="{{ goTab }}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer">
+      <div style="{{ t.iconWrap }}">{{ t.emoji }}</div>
+      <span style="{{ t.labelStyle }}">{{ t.label }}</span>
+    </div>
+  </sc-for>
+</nav>
+</sc-if>
+
+</div><!-- /frame -->
+
+<!-- ============ EDITOR MODAL ============ -->
+<sc-if value="{{ editorOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;z-index:80;background:rgba(20,20,50,.45);display:flex;align-items:flex-end;justify-content:center" onClick="{{ closeEditor }}">
+  <div onClick="{{ stop }}" style="width:100%;max-width:462px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:rvup .3s ease">
+    <div style="width:42px;height:5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <div style="font:800 19px 'Baloo 2';color:var(--ink);flex:1">{{ editorTitle }}</div>
+      <sc-if value="{{ editorEditing }}" hint-placeholder-val="{{ false }}">
+        <div data-id="{{ editId }}" onClick="{{ deleteCard }}" style="font:900 12px Nunito;color:#E53935;background:#FFECEC;padding:8px 12px;border-radius:12px;cursor:pointer">Supprimer</div>
+      </sc-if>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <div style="flex:none;width:78px">
+        <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px">Icône</div>
+        <input value="{{ ed.emoji }}" data-field="emoji" onInput="{{ editField }}" style="width:100%;text-align:center;font-size:26px;border:2px solid var(--line);border-radius:14px;padding:8px 0;background:#fff;outline:0"/>
+      </div>
+      <div style="flex:1">
+        <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px">Mot-clé</div>
+        <input value="{{ ed.term }}" data-field="term" onInput="{{ editField }}" placeholder="Ex. Inflation" style="{{ inputStyle }}"/>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px">Définition <span style="text-transform:none;letter-spacing:0;color:#B9B7CC">· **gras** pour mettre en avant</span></div>
+      <textarea data-field="def" onInput="{{ editField }}" placeholder="Explique la notion…" style="{{ inputStyle }};min-height:88px;resize:vertical;line-height:1.5">{{ ed.def }}</textarea>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px">Mots associés <span style="text-transform:none;letter-spacing:0;color:#B9B7CC">· séparés par des virgules</span></div>
+      <input value="{{ ed.relatedStr }}" data-field="relatedStr" onInput="{{ editField }}" placeholder="prix, pouvoir d’achat, IPC" style="{{ inputStyle }}"/>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px">💡 Moyen mnémotechnique</div>
+      <input value="{{ ed.mnemo }}" data-field="mnemo" onInput="{{ editField }}" placeholder="Une astuce pour retenir…" style="{{ inputStyle }}"/>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px">Difficulté</div>
+      <div style="display:flex;gap:8px">
+        <sc-for list="{{ diffChoices }}" as="d" hint-placeholder-count="3">
+          <div data-diff="{{ d.id }}" onClick="{{ editDiff }}" style="{{ d.style }}">{{ d.label }}</div>
+        </sc-for>
+      </div>
+    </div>
+    <!-- AI prompt helper -->
+    <div style="background:linear-gradient(135deg,var(--p),var(--pd));border-radius:18px;padding:14px 15px;color:#fff;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:8px;font:800 13px 'Baloo 2'">✨ Générer avec l’IA <span style="font:800 10px Nunito;background:rgba(255,255,255,.2);padding:2px 7px;border-radius:999px">gratuit</span></div>
+      <div style="font:700 11.5px/1.4 Nunito;opacity:.92;margin-top:6px">Copie ce prompt dans Claude, puis colle la réponse.</div>
+      <div onClick="{{ copyPrompt }}" style="margin-top:9px;background:rgba(0,0,0,.18);border-radius:12px;padding:10px 11px;font:600 11.5px/1.45 Nunito;cursor:pointer;position:relative" style-hover="background:rgba(0,0,0,.28)">
+        {{ aiPrompt }}
+        <span style="position:absolute;top:7px;right:9px;font:900 10px Nunito;background:#fff;color:var(--p);padding:3px 8px;border-radius:999px">{{ copyLabel }}</span>
+      </div>
+    </div>
+    <div data-close="1" onClick="{{ saveCard }}" style="background:var(--p);color:#fff;border-radius:18px;padding:16px;text-align:center;font:900 16px 'Baloo 2';cursor:pointer;box-shadow:0 5px 0 var(--pd)">{{ saveLabel }}</div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ SUBJECT EDITOR MODAL ============ -->
+<sc-if value="{{ subjectEditorOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;z-index:80;background:rgba(20,20,50,.45);display:flex;align-items:flex-end;justify-content:center" onClick="{{ closeSubjectEditor }}">
+  <div onClick="{{ stop }}" style="width:100%;max-width:462px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:rvup .3s ease">
+    <div style="width:42px;height:5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
+    <div style="font:800 19px 'Baloo 2';color:var(--ink);margin-bottom:16px">{{ subjectEditorTitle }}</div>
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <div style="flex:none;width:78px">
+        <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px">Icône</div>
+        <input value="{{ es.emoji }}" data-field="emoji" onInput="{{ editSubjectField }}" style="width:100%;text-align:center;font-size:26px;border:2px solid var(--line);border-radius:14px;padding:8px 0;background:#fff;outline:0"/>
+      </div>
+      <div style="flex:1">
+        <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px">Nom</div>
+        <input value="{{ es.name }}" data-field="name" onInput="{{ editSubjectField }}" placeholder="Ex. Philosophie" style="{{ inputStyle }}"/>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:6px">Description</div>
+      <input value="{{ es.full }}" data-field="full" onInput="{{ editSubjectField }}" placeholder="Ex. Notions et auteurs clés" style="{{ inputStyle }}"/>
+    </div>
+    <div style="margin-bottom:20px">
+      <div style="font:900 10.5px Nunito;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin-bottom:8px">Couleur</div>
+      <div style="display:flex;gap:10px">
+        <sc-for list="{{ colorChoices }}" as="cc" hint-placeholder-count="6">
+          <div data-color="{{ cc.color }}" onClick="{{ pickSubjectColor }}" style="{{ cc.style }}"></div>
+        </sc-for>
+      </div>
+    </div>
+    <div data-close="1" onClick="{{ saveSubject }}" style="background:var(--p);color:#fff;border-radius:18px;padding:16px;text-align:center;font:900 16px 'Baloo 2';cursor:pointer;box-shadow:0 5px 0 var(--pd)">{{ subjectSaveLabel }}</div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ SUCCESS OVERLAY ============ -->
+<sc-if value="{{ successOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,var(--p),var(--pd));display:flex;align-items:center;justify-content:center;overflow:hidden">
+  <sc-for list="{{ confetti }}" as="cf" hint-placeholder-count="0">
+    <span style="{{ cf.style }}">{{ cf.ch }}</span>
+  </sc-for>
+  <div style="text-align:center;color:#fff;padding:24px;animation:rvpop .5s cubic-bezier(.2,1.3,.5,1)">
+    <div style="animation:rvfloat 2.6s ease-in-out infinite">{{ mascotBig }}</div>
+    <div style="font:800 28px 'Baloo 2';margin-top:14px">{{ successTitle }}</div>
+    <div style="font:700 14px Nunito;opacity:.92;margin-top:4px">{{ successSub }}</div>
+    <div style="display:flex;gap:12px;justify-content:center;margin:22px 0 24px">
+      <div style="background:rgba(255,255,255,.16);border-radius:18px;padding:14px 20px"><div style="font:900 26px 'Baloo 2'">{{ successScore }}</div><div style="font:800 11px Nunito;opacity:.9">réussite</div></div>
+      <div style="background:rgba(255,255,255,.16);border-radius:18px;padding:14px 20px"><div style="font:900 26px 'Baloo 2'">+{{ successXp }}</div><div style="font:800 11px Nunito;opacity:.9">XP ⭐</div></div>
+      <div style="background:rgba(255,255,255,.16);border-radius:18px;padding:14px 20px"><div style="font:900 26px 'Baloo 2'">{{ streak }} 🔥</div><div style="font:800 11px Nunito;opacity:.9">série</div></div>
+    </div>
+    <div onClick="{{ closeSuccess }}" style="background:#fff;color:var(--p);border-radius:16px;padding:15px 40px;font:900 16px 'Baloo 2';cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.15)">Continuer</div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ TOAST ============ -->
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;left:50%;bottom:78px;z-index:95;transform:translateX(-50%);background:var(--ink);color:#fff;font:800 13px Nunito;padding:11px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:rvtoast .3s ease">{{ toast }}</div>
+</sc-if>
+
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:462,&quot;height&quot;:900},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;neo&quot;,&quot;pop&quot;,&quot;fresh&quot;],&quot;default&quot;:&quot;fresh&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Identité&quot;},&quot;dailyGoal&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;min&quot;:3,&quot;max&quot;:20,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Gamification&quot;}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    const C = (subject,cat,chapter,term,emoji,def,related,mnemo,status,diff,fav)=>({id:'c'+(Component._id=(Component._id||0)+1),subject,cat,chapter,term,emoji,def,related,mnemo,quote:'',status,diff,fav:!!fav});
+    this.CATS = {cejm:[{id:'droit',name:'Droit',emoji:'⚖️'},{id:'eco',name:'Économie',emoji:'📈'},{id:'mgmt',name:'Management',emoji:'👥'}]};
+    this.COLORS = ['#4C6FFF','#22C55E','#FB923C','#EF4444','#8B5CF6','#06B6D4'];
+    this.state = {
+      theme: props.theme || 'neo',
+      view:'library',
+      userName:'Léa',
+      subjects:[
+        {id:'cejm',name:'CEJM',emoji:'📘',color:'#4C6FFF',full:'Culture éco, juridique & managériale'},
+        {id:'ang',name:'Anglais',emoji:'📗',color:'#22C55E',full:'Compréhension & expression'},
+        {id:'gpme',name:'GPME',emoji:'📙',color:'#FB923C',full:'Gestion de la PME'},
+        {id:'mkt',name:'Marketing',emoji:'📕',color:'#EF4444',full:'Mercatique & relation client'},
+      ],
+      subjectId:'cejm', catId:'droit', chapterId:null,
+      search:'', filter:'all',
+      session:null, flipped:false, qcmPick:null,
+      editing:null, editingSubject:null, copied:false,
+      streak:12, xp:1840, goalDone:3, goalTarget: props.dailyGoal || 5,
+      success:null, toast:null,
+      cards:[
+        C('cejm','droit','Chapitre 1 · Les personnes','Personnalité juridique','⚖️','Aptitude à être **titulaire de droits et d’obligations**. Elle s’acquiert à la naissance et disparaît au décès pour les personnes physiques.',['Personne physique','Capacité','Droits subjectifs'],'PERsonnalité = PERmis d’avoir des droits.','known',1,true),
+        C('cejm','droit','Chapitre 1 · Les personnes','Personne morale','🏢','Groupement doté de la personnalité juridique (société, association) disposant d’un **patrimoine propre**, distinct de celui de ses membres.',['Société','Patrimoine','Immatriculation'],'Une « personne » sans corps, mais avec un patrimoine.','learning',2,false),
+        C('cejm','droit','Chapitre 1 · Les personnes','Capacité juridique','✅','Aptitude à **exercer soi-même** ses droits. On distingue la capacité de jouissance et la capacité d’exercice.',['Majorité','Tutelle','Jouissance'],'CAPacité = être CAPable d’agir seul.','new',2,false),
+        C('cejm','droit','Chapitre 2 · Le contrat','Contrat','🤝','Accord de volontés destiné à **créer des obligations**. Il exige consentement, capacité et contenu licite.',['Consentement','Obligation','Consensualisme'],'Un contrat = deux mains 🤝 qui s’accordent.','learning',1,true),
+        C('cejm','droit','Chapitre 2 · Le contrat','Clause abusive','⚠️','Clause créant un **déséquilibre significatif** entre les droits des parties ; réputée non écrite dans les contrats de consommation.',['Déséquilibre','Consommateur','Non écrite'],'ABUSive = déséquilibre au profit du plus fort.','new',3,false),
+        C('cejm','droit','Chapitre 2 · Le contrat','Responsabilité contractuelle','📜','Obligation de **réparer le dommage** causé par l’inexécution d’un contrat.',['Inexécution','Dommage','Réparation'],'','new',2,false),
+        C('cejm','eco','Chapitre 1 · La croissance','PIB','📊','Produit Intérieur Brut : **somme des valeurs ajoutées** produites sur un territoire en un an. Il mesure la richesse créée.',['Valeur ajoutée','Croissance','Richesse'],'PIB = Production Intérieure sur une Base annuelle.','known',1,false),
+        C('cejm','eco','Chapitre 1 · La croissance','Croissance économique','📈','Augmentation **durable de la production**, mesurée par la variation du PIB réel.',['PIB','Durable','Production'],'','learning',1,false),
+        C('cejm','eco','Chapitre 1 · La croissance','Inflation','🔥','Hausse **générale et durable des prix**, qui réduit le pouvoir d’achat de la monnaie.',['Prix','Pouvoir d’achat','IPC'],'INFLAtion = les prix se gonflent comme un ballon.','new',2,true),
+        C('cejm','mgmt','Chapitre 1 · L’entreprise','Parties prenantes','👥','Acteurs ayant un **intérêt dans l’entreprise** (salariés, clients, actionnaires, État) et qui influencent ou subissent ses décisions.',['Stakeholders','Gouvernance','Intérêt'],'Elles « prennent part » à la vie de l’entreprise.','learning',2,false),
+        C('cejm','mgmt','Chapitre 1 · L’entreprise','Finalité de l’entreprise','🎯','Raison d’être de l’entreprise : au-delà du profit, sa **mission économique et sociétale**.',['Mission','Profit','RSE'],'','new',2,false),
+        C('cejm','mgmt','Chapitre 1 · L’entreprise','Ressources et compétences','🧩','Moyens (financiers, humains, matériels) et **savoir-faire** mobilisés pour bâtir un avantage concurrentiel.',['Avantage concurrentiel','Savoir-faire','Moyens'],'','known',1,false),
+      ],
+    };
+    this.THEMES = {
+      neo:  {p:'#6C5CE7',pd:'#5344c9',acc:'#00C2A8',accDark:'#00967f',accInk:'#00967f',bg:'#F3F1FE',pSoft:'#EDEAFE',glow:'rgba(108,92,231,.34)',name:'Néo'},
+      pop:  {p:'#FF6B4A',pd:'#e2502f',acc:'#FFB020',accDark:'#d98e00',accInk:'#c77d00',bg:'#FFF3EE',pSoft:'#FFE7DF',glow:'rgba(255,107,74,.34)',name:'Pop'},
+      fresh:{p:'#12B886',pd:'#0d9a70',acc:'#4DABF7',accDark:'#2b8fe0',accInk:'#1f7fd0',bg:'#ECFBF4',pSoft:'#D6F5E7',glow:'rgba(18,184,134,.32)',name:'Fresh'},
+    };
+    ['goBack','goTab','openSubject','setCat','openChapter','reviseChapter','startSession','flip','answer','qcmPickOpt','qcmNext','onSearch','setFilter','toggleFav','cycleDiff','newCard','addSubject','editSubject','editSubjectField','pickSubjectColor','saveSubject','closeSubjectEditor','editCard','editField','editDiff','saveCard','deleteCard','closeEditor','stop','setTheme','closeSuccess','copyPrompt','setUserName','resetEvolution']
+      .forEach(m=>this[m]=this[m].bind(this));
+  }
+  t(){ return this.THEMES[this.state.theme] || this.THEMES.neo; }
+  fmt(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--p)">$1</strong>'); }
+  plain(s){ return (s||'').replace(/\*\*/g,''); }
+  subjById(id){ return this.state.subjects.find(s=>s.id===id); }
+  cardsOf(subject){ return this.state.cards.filter(c=>c.subject===subject); }
+  chaptersOf(subject,cat){
+    const map={}; this.state.cards.filter(c=>c.subject===subject&&c.cat===cat).forEach(c=>{(map[c.chapter]=map[c.chapter]||[]).push(c);});
+    return Object.keys(map).map((title,i)=>({id:title,title:title.split('·').slice(1).join('·').trim()||title,num:i+1,cards:map[title]}));
+  }
+
+  // ---- navigation ----
+  goTab(e){ const v=e.currentTarget.dataset.view; this.setState({view:v, chapterId:null}); }
+  goBack(){ const b=this._back(); this.setState({view:b, session:null, flipped:false, qcmPick:null}); }
+  _back(){ const v=this.state.view; if(v==='cards')return 'subject'; if(v==='subject')return 'library'; if(v==='discover'||v==='qcm')return this.state.session&&this.state.session.origin||'review'; return 'library'; }
+  openSubject(e){ const id=e.currentTarget.dataset.id; const cats=this.CATS[id]; this.setState({subjectId:id, catId:cats?cats[0].id:'droit', view: cats?'subject':'cards', chapterId:null}); }
+  setCat(e){ this.setState({catId:e.currentTarget.dataset.cat}); }
+  openChapter(e){ this.setState({chapterId:e.currentTarget.dataset.chapter, view:'cards', search:'', filter:'all'}); }
+  reviseChapter(e){ this._begin('discover', this.chaptersOf(this.state.subjectId,this.state.catId).find(c=>c.id===e.currentTarget.dataset.chapter).cards, 'subject'); }
+
+  // ---- sessions ----
+  _deckForScope(scope){
+    if(scope==='chapter' && this.state.chapterId){ const ch=this.chaptersOf(this.state.subjectId,this.state.catId).find(c=>c.id===this.state.chapterId); return ch?ch.cards:[]; }
+    return this.cardsOf(this.state.subjectId);
+  }
+  _begin(mode, deck, origin){
+    deck = deck.slice(); for(let i=deck.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[deck[i],deck[j]]=[deck[j],deck[i]];}
+    const kind = (mode==='qcm'||mode==='def2word')?'qcm':'discover';
+    this.setState({session:{mode,kind,cards:deck.slice(0,Math.min(8,deck.length)),index:0,known:0,total:Math.min(8,deck.length),origin:origin||'review'}, view:kind, flipped:false, qcmPick:null});
+  }
+  startSession(e){ const {mode,scope}=e.currentTarget.dataset; this._begin(mode, this._deckForScope(scope), this.state.view==='review'?'review':this.state.view); }
+  flip(){ this.setState(s=>({flipped:!s.flipped})); }
+  answer(e){ const known=e.currentTarget.dataset.known==='yes'; this._advance(known); }
+  qcmPickOpt(e){ if(this.state.qcmPick!=null)return; const idx=+e.currentTarget.dataset.idx; this.setState({qcmPick:idx}); }
+  qcmNext(){ const q=this._qcm(); this._advance(this.state.qcmPick===q.correct); }
+  _advance(known){
+    const s=this.state.session; if(!s)return;
+    const card=s.cards[s.index];
+    this.setState(st=>{
+      const cards=st.cards.map(c=>c.id===card.id?{...c,status: known?'known':'learning'}:c);
+      const nk=s.known+(known?1:0);
+      if(s.index+1>=s.total){
+        const xpg=s.total*10+(nk*5);
+        return {cards, xp:st.xp+xpg, goalDone:Math.min(st.goalTarget,st.goalDone+1), session:{...s,known:nk}, flipped:false, qcmPick:null,
+          success:{score:Math.round(nk/s.total*100)+'%', xp:xpg, title: nk===s.total?'Sans faute ! 🎉':'Séance terminée !', sub: nk+' / '+s.total+' cartes réussies'}};
+      }
+      return {cards, session:{...s,index:s.index+1,known:nk}, flipped:false, qcmPick:null};
+    });
+  }
+  closeSuccess(){ this.setState({success:null, session:null, view: this.state.session&&this.state.session.origin||'library'}); }
+  _qcm(){
+    const s=this.state.session; if(!s||s.kind!=='qcm')return null;
+    const card=s.cards[s.index];
+    const pool=this.cardsOf(this.state.subjectId).filter(c=>c.id!==card.id);
+    for(let i=pool.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[pool[i],pool[j]]=[pool[j],pool[i]];}
+    const distract=pool.slice(0,3);
+    let opts=[card,...distract].map(c=>({term:c.term,id:c.id}));
+    // deterministic order by index seed to avoid reshuffle each render
+    const seed=(s.index*7+3)%opts.length;
+    opts = opts.map((o,i)=>({o,k:(i+seed)}));
+    opts.sort((a,b)=>a.k-b.k); opts=opts.map(x=>x.o);
+    const correct=opts.findIndex(o=>o.id===card.id);
+    return {question:this.plain(card.def), options:opts, correct};
+  }
+
+  // ---- cards mgmt ----
+  onSearch(e){ this.setState({search:e.target.value}); }
+  setFilter(e){ this.setState({filter:e.currentTarget.dataset.filter}); }
+  toggleFav(e){ const id=e.currentTarget.dataset.id; this.setState(s=>({cards:s.cards.map(c=>c.id===id?{...c,fav:!c.fav}:c), toast: (s.cards.find(c=>c.id===id).fav?'Retiré des favoris':'Ajouté aux favoris ⭐')})); this._toastOff(); }
+  cycleDiff(e){ const id=e.currentTarget.dataset.id; this.setState(s=>({cards:s.cards.map(c=>c.id===id?{...c,diff:(c.diff%3)+1}:c)})); }
+  _toastOff(){ clearTimeout(this._tt); this._tt=setTimeout(()=>this.setState({toast:null}),1600); }
+  newCard(){ this.setState({editing:{id:null, subject:this.state.subjectId, cat:this.state.catId, chapter:this.state.chapterId||'Chapitre 1', emoji:'💡', term:'', def:'', relatedStr:'', mnemo:'', diff:2}, copied:false}); }
+  addSubject(){ this.setState({editingSubject:{id:null, emoji:'📘', name:'', full:'', color:this.COLORS[0]}}); }
+  editSubject(e){ e.stopPropagation(); const s=this.subjById(e.currentTarget.dataset.id); this.setState({editingSubject:{...s}}); }
+  editSubjectField(e){ const f=e.currentTarget.dataset.field, v=e.target.value; this.setState(s=>({editingSubject:{...s.editingSubject,[f]:v}})); }
+  pickSubjectColor(e){ const c=e.currentTarget.dataset.color; this.setState(s=>({editingSubject:{...s.editingSubject,color:c}})); }
+  closeSubjectEditor(){ this.setState({editingSubject:null}); }
+  saveSubject(){
+    const es=this.state.editingSubject; if(!es)return;
+    if(!es.name.trim()){ this.setState({toast:'Ajoute un nom de matière'}); this._toastOff(); return; }
+    this.setState(s=>{
+      let subjects;
+      if(es.id){ subjects=s.subjects.map(x=>x.id===es.id?{...x,...es}:x); }
+      else { subjects=[...s.subjects,{...es,id:'s'+(Component._sid=(Component._sid||0)+1)}]; }
+      return {subjects, editingSubject:null, toast: es.id?'Matière modifiée ✅':'Matière ajoutée ✅'};
+    });
+    this._toastOff();
+  }
+  setUserName(e){ this.setState({userName:e.target.value}); }
+  resetEvolution(){
+    if(!window.confirm('Réinitialiser toute ta progression (série, XP, cartes apprises) ?'))return;
+    this.setState(s=>({streak:0, xp:0, goalDone:0, cards:s.cards.map(c=>({...c,status:'new'})), toast:'Progression réinitialisée'}));
+    this._toastOff();
+  }
+  editCard(e){ const c=this.state.cards.find(x=>x.id===e.currentTarget.dataset.id); this.setState({editing:{...c, relatedStr:(c.related||[]).join(', ')}, copied:false}); }
+  editField(e){ const f=e.currentTarget.dataset.field, v=e.target.value; this.setState(s=>({editing:{...s.editing,[f]:v}})); }
+  editDiff(e){ const d=+e.currentTarget.dataset.diff; this.setState(s=>({editing:{...s.editing,diff:d}})); }
+  saveCard(){
+    const ed=this.state.editing; if(!ed)return;
+    if(!ed.term.trim()){ this.setState({toast:'Ajoute un mot-clé'}); this._toastOff(); return; }
+    const related=(ed.relatedStr||'').split(',').map(s=>s.trim()).filter(Boolean);
+    this.setState(s=>{
+      let cards;
+      if(ed.id){ cards=s.cards.map(c=>c.id===ed.id?{...c,...ed,related}:c); }
+      else { cards=[{...ed,id:'c'+(Component._id=(Component._id||0)+1),related,status:'new',fav:false,quote:''},...s.cards]; }
+      return {cards, editing:null, toast: ed.id?'Carte modifiée ✅':'Carte ajoutée ✅'};
+    });
+    this._toastOff();
+  }
+  deleteCard(e){ const id=e.currentTarget.dataset.id; this.setState(s=>({cards:s.cards.filter(c=>c.id!==id), editing:null, toast:'Carte supprimée'})); this._toastOff(); }
+  closeEditor(){ this.setState({editing:null}); }
+  stop(e){ e.stopPropagation(); }
+  copyPrompt(){ try{navigator.clipboard&&navigator.clipboard.writeText(this._prompt());}catch(_){} this.setState({copied:true}); clearTimeout(this._ct); this._ct=setTimeout(()=>this.setState({copied:false}),1500); }
+  _prompt(){ const ed=this.state.editing||{}; return 'Améliore cette définition de BTS pour la notion « '+(ed.term||'…')+' » : rends-la claire et concise, propose un moyen mnémotechnique, ajoute 5 mots associés et crée 3 QCM avec la bonne réponse.'; }
+  setTheme(e){ this.setState({theme:e.currentTarget.dataset.theme}); }
+
+  renderVals(){
+    const t=this.t(), st=this.state, subj=this.subjById(st.subjectId);
+    const stageStyle=`--p:${t.p};--pd:${t.pd};--acc:${t.acc};--acc-dark:${t.accDark};--acc-ink:${t.accInk};--bg:${t.bg};--p-soft:${t.pSoft};--glow:${t.glow};--card:#fff;--ink:#20233A;--sub:#8286A3;--line:#EAEAF4;min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;background:#dedbef;font-family:Nunito,system-ui,sans-serif`;
+    const v=st.view, inSession=(v==='discover'||v==='qcm');
+    const showNav=['library','review','stats','profil','settings'].includes(v);
+    const showTopbar=['subject','cards','discover','qcm','review','stats','profil','settings','library'].includes(v);
+    // topbar text
+    let topEyebrow='', topTitle='', backView='library', showBack=!['library','review','stats','profil','settings'].includes(v);
+    if(v==='library'){topEyebrow='Ma bibliothèque';topTitle='Révizio';}
+    else if(v==='review'){topEyebrow='Réviser';topTitle=subj?subj.name:'';}
+    else if(v==='stats'){topEyebrow='Mes stats';topTitle='Tableau de bord';}
+    else if(v==='profil'){topEyebrow='Ton compte';topTitle='Profil';}
+    else if(v==='settings'){topEyebrow='Réglages';topTitle='Apparence';}
+    else if(v==='subject'){topEyebrow=subj?subj.full:'';topTitle=subj?subj.name:'';}
+    else if(v==='cards'){topEyebrow=subj?subj.name:'';topTitle=st.chapterId?(st.chapterId.split('·').slice(1).join('·').trim()||st.chapterId):'Cartes';}
+    else if(inSession){const labels={discover:'Mode Découverte',known:'Je connais',qcm:'Mode QCM',def2word:'Définition → Mot',smart:'Révision intelligente'};topEyebrow=st.session?labels[st.session.mode]||'Révision':'Révision';topTitle=subj?subj.name:'';}
+
+    // mascot
+    const mascot=this._mascot(56), mascotBig=this._mascot(110);
+
+    // library subjects
+    const subjectsView=st.subjects.map(s=>{
+      const cs=this.cardsOf(s.id); const known=cs.filter(c=>c.status==='known').length;
+      const pct=cs.length?Math.round(known/cs.length*100):0;
+      return {id:s.id,name:s.name,emoji:s.emoji,full:s.full,color:s.color,count:cs.length,pct,
+        badgeStyle:`width:46px;height:46px;border-radius:15px;background:${s.color}1f;display:grid;place-items:center;font-size:24px`,
+        progStyle:`height:100%;width:${pct}%;background:${s.color};border-radius:999px`};
+    });
+
+    // categories
+    const cats=this.CATS[st.subjectId]||[];
+    const categoriesView=cats.map(c=>({id:c.id,name:c.name,emoji:c.emoji,
+      chipStyle:`display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;cursor:pointer;font:900 13px Nunito;white-space:nowrap;`+(c.id===st.catId?`background:var(--p);color:#fff;box-shadow:0 4px 0 var(--pd)`:`background:#fff;color:var(--ink);border:2px solid var(--line)`)}));
+
+    // chapters
+    const chaptersView=this.chaptersOf(st.subjectId,st.catId).map(ch=>{
+      const known=ch.cards.filter(c=>c.status==='known').length; const pct=ch.cards.length?Math.round(known/ch.cards.length*100):0;
+      const col=subj?subj.color:t.p;
+      return {id:ch.id,title:ch.title,num:'0'+ch.num,count:ch.cards.length,known,
+        numStyle:`width:40px;height:40px;flex:none;border-radius:13px;background:${col}1a;color:${col};display:grid;place-items:center;font:900 15px 'Baloo 2'`,
+        progStyle:`height:100%;width:${pct}%;background:${col};border-radius:999px`};
+    });
+
+    // cards list (manage)
+    const statusMeta={new:{l:'Nouveau',c:'#8286A3',bg:'#EEEFF5'},learning:{l:'En cours',c:'#C77D00',bg:'#FFF3DB'},known:{l:'Acquis',c:'#12A150',bg:'#E4F8EC'}};
+    let pool=st.chapterId?this.state.cards.filter(c=>c.chapter===st.chapterId&&c.subject===st.subjectId):this.cardsOf(st.subjectId);
+    const q=st.search.trim().toLowerCase();
+    if(q)pool=pool.filter(c=>c.term.toLowerCase().includes(q)||this.plain(c.def).toLowerCase().includes(q));
+    if(st.filter==='fav')pool=pool.filter(c=>c.fav);
+    else if(st.filter==='todo')pool=pool.filter(c=>c.status!=='known');
+    else if(st.filter==='hard')pool=pool.filter(c=>c.diff===3);
+    const col=subj?subj.color:t.p;
+    const listCards=pool.map(c=>{const m=statusMeta[c.status];return {id:c.id,term:c.term,emoji:c.emoji,plain:this.plain(c.def),
+      iconStyle:`width:44px;height:44px;flex:none;border-radius:13px;background:${col}17;display:grid;place-items:center;font-size:22px;cursor:pointer`,
+      statusStyle:`font:900 9.5px Nunito;padding:2px 7px;border-radius:999px;background:${m.bg};color:${m.c};white-space:nowrap`,statusLabel:m.l,
+      favIcon:c.fav?'⭐':'☆', diffDots:['🟢','🟡','🔴'][c.diff-1]}; });
+    const listEmpty=listCards.length===0;
+    const filtersView=[['all','Toutes'],['todo','À revoir'],['fav','⭐ Favoris'],['hard','🔴 Difficiles']].map(([id,label])=>({id,label,
+      style:`flex:none;padding:8px 13px;border-radius:999px;cursor:pointer;font:900 12px Nunito;white-space:nowrap;`+(id===st.filter?`background:var(--ink);color:#fff`:`background:#fff;color:var(--sub);border:2px solid var(--line)`)}));
+
+    // review hub
+    const deck=this._deckForScope('subject');
+    const modeDefs=[
+      ['discover','📖','Mode Découverte','Carte → retourner → définition'],
+      ['known','🧠','Je connais / Je ne connais pas','Répétition espacée adaptative'],
+      ['qcm','❓','Mode QCM','4 propositions générées'],
+      ['def2word','🔄','Définition → Mot','Idéal pour ancrer les notions'],
+      ['smart','🎯','Révision intelligente','Séance auto-personnalisée'],
+      ['exam','🎓','Simulation BTS','Notions mêlées, comme à l’examen'],
+    ];
+    const modes=modeDefs.map(([id,emoji,title,desc],i)=>({id,emoji,title,desc,
+      cardStyle:`display:flex;align-items:center;gap:13px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px 15px;cursor:pointer;box-shadow:0 4px 0 rgba(20,20,50,.05)`,
+      iconStyle:`width:46px;height:46px;flex:none;border-radius:14px;background:var(--p-soft);display:grid;place-items:center;font-size:22px`}));
+
+    // session derived
+    const s=st.session; const card=s?s.cards[s.index]:null;
+    const sessPos=s?s.index+1:0, sessTotal=s?s.total:0;
+    const sessBarStyle=`height:100%;width:${s?Math.round((s.index)/s.total*100):0}%;background:var(--p);border-radius:999px;transition:width .4s ease`;
+    const flipTransform=st.flipped?'rotateY(180deg)':'rotateY(0deg)';
+    const cardColor=col, cardColorDark=this._shade(col,-18);
+    const defNode=card?React.createElement('span',{dangerouslySetInnerHTML:{__html:this.fmt(card.def)}}):null;
+
+    // qcm derived
+    const qcm=this._qcm();
+    const qcmAnswered=st.qcmPick!=null;
+    const qcmOptions=(qcm?qcm.options:[]).map((o,i)=>{
+      let bg='#fff',bd='var(--line)',mark='',keyBg='var(--p-soft)',keyC='var(--p)';
+      if(qcmAnswered){ if(i===qcm.correct){bg='#E4F8EC';bd='#12A150';mark='✅';keyBg='#12A150';keyC='#fff';} else if(i===st.qcmPick){bg='#FDECEC';bd='#E53935';mark='❌';keyBg='#E53935';keyC='#fff';} }
+      return {idx:i,label:o.term,mark,key:['A','B','C','D'][i],
+        style:`display:flex;align-items:center;gap:12px;background:${bg};border:2.5px solid ${bd};border-radius:16px;padding:13px 14px;cursor:${qcmAnswered?'default':'pointer'};box-shadow:0 3px 0 rgba(20,20,50,.05)`,
+        keyStyle:`width:30px;height:30px;flex:none;border-radius:9px;background:${keyBg};color:${keyC};display:grid;place-items:center;font:900 14px 'Baloo 2'`};
+    });
+
+    // stats
+    const all=this.state.cards, learned=all.filter(c=>c.status==='known').length, remaining=all.length-learned;
+    const kpis=[
+      {emoji:'🗂️',label:'Cartes au total',value:all.length,color:'var(--ink)'},
+      {emoji:'✅',label:'Cartes apprises',value:learned,color:'#12A150'},
+      {emoji:'📚',label:'Restantes',value:remaining,color:'var(--acc-ink)'},
+      {emoji:'⚡',label:'Taux de réussite',value:'87%',color:'var(--p)'},
+    ];
+    const goalPct=Math.min(100,Math.round(st.goalDone/st.goalTarget*100));
+    const ringLen=Math.round(2*Math.PI*31);
+    const ringOff=Math.round(ringLen*(1-goalPct/100));
+    const weekData=[['L',60],['M',85],['M',40],['J',95],['V',70],['S',30],['D',55]];
+    const week=weekData.map(([label,h],i)=>({label,barStyle:`width:100%;max-width:26px;height:${h}%;border-radius:8px 8px 4px 4px;background:${i===3?'var(--p)':'var(--p-soft)'}`}));
+
+    // gamification header goal bar
+    const goalBarStyle=`height:100%;width:${goalPct}%;background:#fff;border-radius:999px`;
+
+    // tabs
+    const tabDefs=[['library','🏠','Matières'],['review','🎯','Réviser'],['stats','📊','Stats'],['profil','🧑','Profil'],['settings','⚙️','Réglages']];
+    const tabs=tabDefs.map(([id,emoji,label])=>{const on=(id===v)||(id==='review'&&inSession);return {id,emoji,label,
+      iconWrap:`width:44px;height:30px;border-radius:12px;display:grid;place-items:center;font-size:19px;transition:.2s;`+(on?'background:var(--p-soft)':''),
+      labelStyle:`font:900 10.5px Nunito;color:${on?'var(--p)':'var(--sub)'}`};});
+
+    // theme swatches (used on the Réglages tab)
+    const themeSwatches=Object.keys(this.THEMES).map(k=>{const th=this.THEMES[k];const on=k===st.theme;return {id:k,name:th.name,
+      cardStyle:`flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:16px;cursor:pointer;background:${on?'var(--p-soft)':'#fff'};border:2px solid ${on?'var(--p)':'var(--line)'}`,
+      dotStyle:`width:32px;height:32px;border-radius:999px;background:linear-gradient(135deg,${th.p},${th.acc});box-shadow:${on?'0 0 0 2px #fff, 0 0 0 4px '+th.p:'none'}`,
+      labelStyle:`font:800 12px Nunito;color:${on?'var(--p)':'var(--ink)'}`};});
+
+    // editor
+    const ed=st.editing||{};
+    const editorOpen=!!st.editing, editorEditing=!!(st.editing&&st.editing.id);
+    const inputStyle='width:100%;border:2px solid var(--line);border-radius:14px;padding:11px 13px;font:700 14px Nunito;color:var(--ink);background:#fff;outline:0';
+    const diffChoices=[[1,'🟢 Facile'],[2,'🟡 Moyen'],[3,'🔴 Difficile']].map(([id,label])=>({id,label,
+      style:`flex:1;text-align:center;padding:11px 4px;border-radius:13px;cursor:pointer;font:900 12px Nunito;`+((st.editing&&st.editing.diff===id)?'background:var(--p);color:#fff;box-shadow:0 4px 0 var(--pd)':'background:#fff;color:var(--sub);border:2px solid var(--line)')}));
+
+    // subject editor
+    const es=st.editingSubject||{};
+    const subjectEditorOpen=!!st.editingSubject, subjectEditorEditing=!!(st.editingSubject&&st.editingSubject.id);
+    const colorChoices=this.COLORS.map(c=>({color:c,
+      style:`width:32px;height:32px;border-radius:999px;cursor:pointer;background:${c};box-shadow:${(st.editingSubject&&st.editingSubject.color===c)?'0 0 0 2px #fff, 0 0 0 4px '+c:'0 0 0 2px rgba(20,20,50,.08)'}`}));
+
+    // success confetti
+    const suc=st.success, successOpen=!!suc;
+    const confetti=successOpen?Array.from({length:16}).map((_,i)=>({ch:['🎉','⭐','✨','🎊','🔥'][i%5],
+      style:`position:absolute;top:-30px;left:${(i*61)%100}%;font-size:${16+(i%4)*6}px;animation:rvconf ${1.6+(i%5)*0.3}s ${(i%6)*0.12}s linear infinite`})):[];
+
+    return {
+      stageStyle, showNav, showTopbar, showBack, backView, backBtnStyle:`width:38px;height:38px;flex:none;border-radius:12px;background:#fff;display:${showBack?'grid':'none'};place-items:center;cursor:pointer;box-shadow:0 2px 0 rgba(20,20,50,.06)`,
+      topEyebrow, topTitle, streak:st.streak, xp:st.xp,
+      bodyStyle:`flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch`,
+      isLibrary:v==='library', isSubject:v==='subject', isCards:v==='cards', isReview:v==='review', isDiscover:v==='discover', isQcm:v==='qcm', isStats:v==='stats', isProfil:v==='profil', isSettings:v==='settings',
+      userName: st.userName,
+      mascot, mascotBig,
+      goalDone:st.goalDone, goalTarget:st.goalTarget, goalBarStyle,
+      subjectsView, categoriesView, chaptersView,
+      search:st.search, listCards, listEmpty, filtersView,
+      deckLabel: subj?subj.name+' · toutes catégories':'', deckCount:deck.length, modes,
+      card: card||{emoji:'',term:'',related:[],mnemo:''}, defNode, flipTransform, cardColor, cardColorDark,
+      sessPos, sessTotal, sessBarStyle,
+      qcmPrompt:'Quelle notion correspond ?', qcmQuestion: qcm?qcm.question:'', qcmOptions, qcmAnswered,
+      kpis, ringLen, ringOff, week,
+      tabs, themeSwatches,
+      editorOpen, editorEditing, editorTitle: editorEditing?'Modifier la carte':'Nouvelle carte', editId: ed.id, ed,
+      inputStyle, diffChoices, saveLabel: editorEditing?'Enregistrer':'Créer la carte',
+      aiPrompt:this._prompt(), copyLabel: st.copied?'Copié ✓':'Copier',
+      subjectEditorOpen, subjectEditorEditing, subjectEditorTitle: subjectEditorEditing?'Modifier la matière':'Nouvelle matière', es, colorChoices,
+      subjectSaveLabel: subjectEditorEditing?'Enregistrer':'Créer la matière',
+      successOpen, successTitle: suc?suc.title:'', successSub: suc?suc.sub:'', successScore: suc?suc.score:'', successXp: suc?suc.xp:0, confetti,
+      toast: st.toast,
+      goBack:this.goBack, goTab:this.goTab, openSubject:this.openSubject, setCat:this.setCat, openChapter:this.openChapter, reviseChapter:this.reviseChapter,
+      startSession:this.startSession, flip:this.flip, answer:this.answer, qcmPickOpt:this.qcmPickOpt, qcmNext:this.qcmNext,
+      onSearch:this.onSearch, setFilter:this.setFilter, toggleFav:this.toggleFav, cycleDiff:this.cycleDiff, newCard:this.newCard, addSubject:this.addSubject,
+      editSubject:this.editSubject, editSubjectField:this.editSubjectField, pickSubjectColor:this.pickSubjectColor, saveSubject:this.saveSubject, closeSubjectEditor:this.closeSubjectEditor,
+      editCard:this.editCard, editField:this.editField, editDiff:this.editDiff, saveCard:this.saveCard, deleteCard:this.deleteCard, closeEditor:this.closeEditor, stop:this.stop,
+      setTheme:this.setTheme, closeSuccess:this.closeSuccess, copyPrompt:this.copyPrompt,
+      setUserName:this.setUserName, resetEvolution:this.resetEvolution,
+    };
+  }
+
+  _shade(hex,pct){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; const f=pct/100; r=Math.max(0,Math.min(255,Math.round(r+(pct<0?r:255-r)*f))); g=Math.max(0,Math.min(255,Math.round(g+(pct<0?g:255-g)*f))); b=Math.max(0,Math.min(255,Math.round(b+(pct<0?b:255-b)*f))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+
+  _mascot(size){
+    return React.createElement('svg',{width:size,height:size,viewBox:'0 0 120 120',style:{display:'block',filter:'drop-shadow(0 4px 6px rgba(0,0,0,.15))'}},
+      React.createElement('line',{x1:60,y1:24,x2:60,y2:12,stroke:'#FFD34E',strokeWidth:4,strokeLinecap:'round'}),
+      React.createElement('circle',{cx:60,cy:9,r:6,fill:'#FFD34E'}),
+      React.createElement('rect',{x:20,y:26,width:80,height:74,rx:26,fill:'#FFFFFF'}),
+      React.createElement('rect',{x:20,y:26,width:80,height:74,rx:26,fill:'none',stroke:'rgba(20,20,50,.10)',strokeWidth:2}),
+      React.createElement('circle',{cx:45,cy:58,r:13,fill:'#20233A'}),
+      React.createElement('circle',{cx:75,cy:58,r:13,fill:'#20233A'}),
+      React.createElement('circle',{cx:48,cy:54,r:4.5,fill:'#fff'}),
+      React.createElement('circle',{cx:78,cy:54,r:4.5,fill:'#fff'}),
+      React.createElement('ellipse',{cx:38,cy:76,rx:6,ry:4,fill:'#FF8FA3',opacity:.7}),
+      React.createElement('ellipse',{cx:82,cy:76,rx:6,ry:4,fill:'#FF8FA3',opacity:.7}),
+      React.createElement('path',{d:'M50 80 q10 9 20 0',stroke:'#20233A',strokeWidth:3.5,fill:'none',strokeLinecap:'round'})
+    );
+  }
+}
+</script>
+</body>
+</html>
